@@ -7,7 +7,7 @@ import java.util.Collections;
 
 public class Deck
 {
-    private final ArrayList<Card> cards = new ArrayList<>();
+    private final ArrayList<Card> cards = new ArrayList<>();    // new list of all possible 52 cards, 1 of each rank and suit (2 nested loops below)
 
     Deck()  // This is a constructor - you can tell because there is no return type, and it has the same name as the class itself
     {

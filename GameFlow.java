@@ -5,7 +5,7 @@ import java.util.Scanner;
 public class GameFlow
 {
 
-    Scanner scanner = new Scanner(System.in);
+    Scanner scanner = new Scanner(System.in);   // Scanner created, needed for choices 
 
     Deck deck = new Deck();
 
@@ -81,14 +81,14 @@ public class GameFlow
 
 
 
-        HandDetection detector = new HandDetection();
+        HandDetection detector = new HandDetection();   // Create instance of HandDetection class, to count the ranks in each hand + table.
 
         System.out.println("player 1: ");
-        detector.evaluateHands(player1, table);
-        System.out.println();
+        detector.evaluateHands(player1, table);         // This combines player1's card + table cards (to check for hand types across players hands and whats on the table)
+        System.out.println();                           // because player could have pair of 9's, table could have extra 9, and 2 3's. Hand detected Full House
 
         System.out.println("Player 2: ");
-        detector.evaluateHands(player2, table);
+        detector.evaluateHands(player2, table);         
         System.out.println();
 
     }

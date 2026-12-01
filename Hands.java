@@ -5,7 +5,7 @@ import java.util.ArrayList;
 public class Hands
 {
     private final ArrayList<Card> handCreated = new ArrayList<>();  // 1 hand created for the object instance made. E.g Hands table = new.... table now gets a 'handCreated' assigned to it.
-    private final Deck deck;
+    private final Deck deck;    // Final keyword meaning it cannot be overridden - security for the variable.
 
 
     Hands(Deck deck)
