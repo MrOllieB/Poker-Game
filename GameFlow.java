@@ -87,15 +87,15 @@ public class GameFlow
         HandDetection detector = new HandDetection();   // Create instance of HandDetection class, to count the ranks in each hand + table.
 
         System.out.println("player 1: ");
-        p1HandRank = detector.evaluateHands(player1, table);         // This combines player1's card + table cards (to check for hand types across players hands and whats on the table)
+        HandResult p1HandRank = detector.evaluateHands(player1, table);         // This combines player1's card + table cards (to check for hand types across players hands and whats on the table)
         System.out.println();                           // because player could have pair of 9's, table could have extra 9, and 2 3's. Hand detected Full House
-        System.out.println(p1HandRank.ordinal());
+        System.out.println(p1HandRank.getHandRank().ordinal());
         
 
         System.out.println("Player 2: ");
-        p2HandRank = detector.evaluateHands(player2, table);         
+        HandResult p2HandRank = detector.evaluateHands(player2, table);         
         System.out.println();
-        System.out.println(p2HandRank.ordinal());
+        System.out.println(p2HandRank.getHandRank().ordinal());
 
 
         
@@ -103,15 +103,15 @@ public class GameFlow
         // Used enum to create HandRanks, .orignal() gets the index / positioning of order in which ennum was added / created
         // so earlier made = lower .ordinal() value, meaning stronger hand
 
-        if (p1HandRank.ordinal() < p2HandRank.ordinal())    // if p1 hand is lower rank, (listed earlier) then their hand is stronger so wins
+        if (p1HandRank.getHandRank().ordinal() < p2HandRank.getHandRank().ordinal())    // if p1 hand is lower rank, (listed earlier) then their hand is stronger so wins
         {
             System.out.println("Player 1 wins! Hand: " + p1HandRank + ". Player 2 hand: " + p2HandRank);
         }
-        else if (p2HandRank.ordinal() < p1HandRank.ordinal())   // if lower rank, (stronger hand as listed earlier), then p2 wins
+        else if (p2HandRank.getHandRank().ordinal() < p1HandRank.getHandRank().ordinal())   // if lower rank, (stronger hand as listed earlier), then p2 wins
         {
             System.out.println("Player 2 wins! Hand: " + p2HandRank + ". Player 1 hand: " + p1HandRank);    
         }
-        else if (p1HandRank.ordinal() == p2HandRank.ordinal())
+        else if (p1HandRank.getHandRank().ordinal() == p2HandRank.getHandRank().ordinal())
         {
             System.out.println("Draw!, player 1 hand: " + p1HandRank + ". player 2 hand: " + p2HandRank);    
         }
@@ -124,6 +124,10 @@ public class GameFlow
         player.DealCard(num_cards);
     }
 
+    public void AddOneCard(Hands player, Card c)
+    {
+        player.addCard(c);
+    }
 
 
     public void DealToTable(int num_cards)

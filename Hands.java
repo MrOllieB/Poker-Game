@@ -38,4 +38,9 @@ public class Hands
         return this.handCreated;
     }
 
+    public void addCard(Card c)
+    {
+        handCreated.add(c);
+    }
+
 }

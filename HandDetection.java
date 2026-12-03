@@ -6,7 +6,7 @@ import java.util.HashMap;
 public class HandDetection
 {
 
-    public HandRank evaluateHands(Hands playerHand, Hands tableHand)
+    public HandResult evaluateHands(Hands playerHand, Hands tableHand)
     {
 
         ArrayList<Card> combinedCards = new ArrayList<>();  // will contain cards from player and table 
@@ -79,48 +79,68 @@ public class HandDetection
         System.out.println("Pairs: " + pairs + " Threes: " + threes + " Fours: " + fours);
 
 
+
+
+        // methods to find more complex hand sizes (Straight, Flushes etc)
+
         int straightHigh = findStraightHigh(combinedCards); // This gets the straightHigh value, the highest value found in the Straight (if one was found)
+        Suit hasFlush = findFlush(combinedCards);   // This searches for a Flush (5 of same suit)
+        int straightFlushHigh = findStraightFlush(combinedCards, hasFlush);
 
-        findFlush(combinedCards);   // This searches for a Flush (5 of same suit)
 
 
-        System.out.println(straightHigh);
+
 
         // If-Else chain that returns the HandRank according to what the player has:
-
-        if (fours >= 1)
+        if (straightFlushHigh == 14)
         {
-            return HandRank.FourOfAKind;
+            return new HandResult(HandRank.RoyalFlush, new ArrayList<>());    
+        }
+        else if (straightFlushHigh > 0)
+        {
+            return new HandResult(HandRank.StraightFlush, new ArrayList<>());
+        }
+        else if (fours >= 1)
+        {
+            return new HandResult(HandRank.FourOfAKind, new ArrayList<>());
         }
         else if (threes >= 1 && pairs >= 1 || threes >= 2)  // Full house can either be 1 three and pair combined, or 2 threes, using 3 from one and 2 from another
         {
-            return HandRank.FullHouse;    
+            return new HandResult(HandRank.FullHouse, new ArrayList<>());    
+        }
+        else if (hasFlush != null)
+        {
+            return new HandResult(HandRank.Flush, new ArrayList<>());
         }
         else if (straightHigh > 0)
         {
-            return HandRank.Straight;
+            return new HandResult(HandRank.Straight, new ArrayList<>());
         }
         else if (threes >= 1)
         {
-            return HandRank.ThreeOfAKind;
+            return new HandResult(HandRank.ThreeOfAKind, new ArrayList<>());
         }
         else if (pairs >= 2)
         {
-            return HandRank.TwoPair;    
+            return new HandResult(HandRank.TwoPair, new ArrayList<>());    
         }
         else if (pairs >= 1)
         {
-            return HandRank.OnePair;    
+            return new HandResult(HandRank.OnePair, new ArrayList<>());    
         }
         else
         {
-            return HandRank.HighCard;
+            return new HandResult(HandRank.HighCard, new ArrayList<>());
         }
 
-
-
-
     }
+
+
+
+
+
+
+
 
 
 
@@ -163,7 +183,7 @@ public class HandDetection
         // This is incase an Ace is in the combined hand, add a '1' to list. This is because in a straight, Ace can be 'Ace' or '1'
         if (listForStraightDetection.contains(14))  
         {
-            listForStraightDetection.add(1);    // add 1 to start, to simulate Ace being 1 also 
+            listForStraightDetection.add(1);    // add 1 to the list, to simulate Ace being 1 also (will be at start after sort(null)
         }
 
         listForStraightDetection.sort(null);    // This orders the list in value order
@@ -204,15 +224,101 @@ public class HandDetection
 
         return high;    // will return this even if they have no straight.
         // if they BOTH have a straight, this will be used to determine whos is stronger.
-    }
+    }// findStraightHigh
     
-
-    private void findFlush(ArrayList<Card> cards)
+    // method to find out if user has enough cards in hand and table to have a flush
+    private Suit findFlush(ArrayList<Card> cards)// combined cards passed into function as cards
     {
-        for (Card i : cards)
+        // Creating a HashMap: Key (Suit), Value (count of suit)
+        HashMap<Suit, Integer> suitCount = new HashMap<>();
+
+        
+        for (Card c : cards)    // For each card inside of combinedcards list (player + table)
         {
-            System.out.println(i.getSuit());    
+            Suit s = c.getSuit();   
+
+            if (suitCount.containsKey(s))   // if this suit is already in the hashmap (counted atleast once)
+            {
+                suitCount.put(s, suitCount.get(s) + 1); // .put(key, value) so key = s (suit), hashmap.get() gives you the value of the specified key + 1 then increases the count by 1 and replaces old count
+            }
+            else    // if it has not been counted in the hashmap before
+            {
+                suitCount.put(s, 1);    // .put(key, value) so it inserts a new key value pair at key 's' and value '1'
+            }
         }
-    }
+
+        // hashmap.get('key') will return the value at this specific key
+
+        // hashmap.put('key', value) inserts a new / changes a key value pair, if key exists already, it overrides it
+
+        System.out.println(suitCount);
+
+        Suit flushSuit = null;      // Set to null so that I dont get error in code - error being flusSuit may not have value set to it, so wont be able to return it
+                                    // But I know it will have a value set to it based on the program logic and flow
+
+        for (Suit s : suitCount.keySet())   // .keySet() gets us all the available keys from inside of the hashmap
+        {
+            if (suitCount.get(s) >= 5)      // if s (hearts, or diamonds...) count is > 5, then return that suit
+            {
+                return flushSuit = s;
+            }
+        }
+
+        return flushSuit;
+
+
+    }// findFlush
+
+
+    private int findStraightFlush(ArrayList<Card> cards, Suit flushSuit)
+    {
+        int straightFlushHigh = 0;
+
+        if (flushSuit != null)  // if there even is a flush (flushSuit will be populated)
+        {
+
+            // This first part just makes a list containing only the cards that make up the flush
+
+            ArrayList<Card> royalFlushTest = new ArrayList<>(); // We need a list with non duplicates to find it there is a flush or not (will have no dupes in it anyway as all from 1 house)
+            
+            for (Card card : cards) // for each card inside of combined cards
+            {
+                if (card.getSuit() == flushSuit)
+                {
+                    royalFlushTest.add(card);   // add only the cards in the flush to the list.
+                }    
+            }
+
+            // this code here re-uses the method that find if a flush exists, and if it does exits, what the highest in the run is.
+
+            straightFlushHigh = findStraightHigh(royalFlushTest);
+
+
+        }// if flushSuit != null
+
+        return straightFlushHigh;
+
+    }// findStraightFlush
+
+
+
+
+
+
+    /* Find Royal Flush
+    
+    To find a royalFlush, its the exact same principle as finding a StraightFlush, but the highest card must be an Ace, or of value == 14
+
+
+    So instead of re-writing a whole new method with the same logic, just an extra check
+
+    just use the extra check on the existing logic
+    
+    -- When evalutaing the different hand types, and assigning each player their hand rank, One extra check is done to check if the StraightFlush, is a RoyalFlush
+    (if straightFlushHigh == 14, meaning Flush ended on an Ace (10, J, Q, K, A))
+    */
+
+
+
 
 }
