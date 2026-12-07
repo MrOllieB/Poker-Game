@@ -1,6 +1,7 @@
 package Poker_Project;
 
 import java.util.Scanner;
+import java.util.ArrayList;
 
 public class GameFlow
 {
@@ -105,15 +106,29 @@ public class GameFlow
 
         if (p1HandRank.getHandRank().ordinal() < p2HandRank.getHandRank().ordinal())    // if p1 hand is lower rank, (listed earlier) then their hand is stronger so wins
         {
-            System.out.println("Player 1 wins! Hand: " + p1HandRank + ". Player 2 hand: " + p2HandRank);
+            System.out.println("Player 1 wins! Hand: " + p1HandRank.getHandRank() + ". Player 2 hand: " + p2HandRank.getHandRank());
         }
         else if (p2HandRank.getHandRank().ordinal() < p1HandRank.getHandRank().ordinal())   // if lower rank, (stronger hand as listed earlier), then p2 wins
         {
-            System.out.println("Player 2 wins! Hand: " + p2HandRank + ". Player 1 hand: " + p1HandRank);    
+            System.out.println("Player 2 wins! Hand: " + p2HandRank.getHandRank() + ". Player 1 hand: " + p1HandRank.getHandRank());    
         }
         else if (p1HandRank.getHandRank().ordinal() == p2HandRank.getHandRank().ordinal())
         {
-            System.out.println("Draw!, player 1 hand: " + p1HandRank + ". player 2 hand: " + p2HandRank);    
+            int whoWon = SameHandDecider(p1HandRank.getTieBreakValues(), p2HandRank.getTieBreakValues());
+
+            switch (whoWon)
+            {
+                case 1:
+                    System.out.println("Player 1 Won! Hand: " + p1HandRank.getHandRank() + p1HandRank.getTieBreakValues().get(0) + " VS " + p2HandRank.getTieBreakValues().get(0));
+                    break;
+                case -1:
+                   System.out.println("Player 2 Won! Hand: " + p2HandRank.getHandRank() + p2HandRank.getTieBreakValues().get(0) + " VS " + p1HandRank.getTieBreakValues().get(0));
+                    break;
+                case 0:
+                    System.out.println("Draw:" + " p2 " + p2HandRank.getTieBreakValues().get(0) + " VS " + p1HandRank.getTieBreakValues().get(0));
+                default:
+                    break;
+            }
         }
 
     }
@@ -177,6 +192,31 @@ public class GameFlow
         String user_decision = scanner.nextLine();
 
         return user_decision;
+    }
+
+    // If both have the same hand (pair, high card, etc) find out whos is stronger, or if both equal, find out who has the stronger other cards (kickers)
+    public int SameHandDecider(ArrayList<Integer> p1TieBreakValues, ArrayList<Integer> p2TieBreakValues)
+    {
+        int result = 0; // This starts at 0 (needs value else will get error / bug), also useful, if every card matches (super rare), then 0 will be returned, and evaluated to be a draw.
+        for (int i = 0; i < p1TieBreakValues.size(); i++)
+        {
+            if (p1TieBreakValues.get(i).equals(p2TieBreakValues.get(i)))    // using .equals, as '==' would check whether object == objects, would actually work for this case, but a bug in other cases
+            {
+                continue;   // if pair card / two pair card / high card is same strength, continue and move onto next (kickers, or next pair value if two pair)
+                // Also means that result will be = 0
+            }    
+            else if (p1TieBreakValues.get(i).equals(p2TieBreakValues.get(i)))
+            {
+                result = 1;     // if next card is greater p1 wins
+                break;  
+            }
+            else if (p1TieBreakValues.get(i).equals(p2TieBreakValues.get(i)))
+            {
+                result = -1;    // or if p2 next card is greater p2 wins
+                break; 
+            }
+        }
+        return result;
     }
 
 
