@@ -1,4 +1,11 @@
-package Poker_Project;
+package Poker_Project.tests;
+
+import Poker_Project.Card;
+import Poker_Project.HandDetection;
+import Poker_Project.HandResult;
+import Poker_Project.Hands;
+import Poker_Project.Rank;
+import Poker_Project.Suit;
 
 // Testing the rarer hand types by building specific hands
 public class HandDetectionTest
@@ -20,8 +27,8 @@ public class HandDetectionTest
         table.addCard(new Card(Rank.Two, Suit.Clubs));
         table.addCard(new Card(Rank.Seven, Suit.Diamonds));
 
-        HandRank result = detector.evaluateHands(player, table);
-        System.out.println("Royal flush test: expected RoyalFlush, got " + result);
+        HandResult result = detector.evaluateHands(player, table);
+        System.out.println("Royal flush test: expected RoyalFlush, got " + result.getHandRank());
     }
 }
 

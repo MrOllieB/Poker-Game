@@ -8,7 +8,7 @@ public class Hands
     private final Deck deck;    // Final keyword meaning it cannot be overridden - security for the variable.
 
 
-    Hands(Deck deck)
+    public Hands(Deck deck)
     {
         this.deck = deck;
     }

@@ -5,7 +5,7 @@ public class Card
     private final Rank rank;
     private final Suit suit;
 
-    Card(Rank rank, Suit suit)  // used inside of Deck class, when making the 52 cards, we pass in r and s for rank and suite.
+    public Card(Rank rank, Suit suit)  // used inside of Deck class, when making the 52 cards, we pass in r and s for rank and suite.
     {
         this.suit = suit;
         this.rank = rank;

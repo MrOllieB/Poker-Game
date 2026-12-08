@@ -1,4 +1,11 @@
-package Poker_Project;
+package Poker_Project.tests;
+
+import Poker_Project.Card;
+import Poker_Project.HandDetection;
+import Poker_Project.HandResult;
+import Poker_Project.Hands;
+import Poker_Project.Rank;
+import Poker_Project.Suit;
 
 // Test: wheel straight flush (A-2-3-4-5, all the same suit)
 // Checks the Ace-low trick works inside the flush filter,
@@ -21,7 +28,7 @@ public class WheelStraightFlushTest
         table.addCard(new Card(Rank.King, Suit.Clubs));
         table.addCard(new Card(Rank.Nine, Suit.Diamonds));
 
-        HandRank result = detector.evaluateHands(player, table);
-        System.out.println("Wheel straight flush test: expected StraightFlush, got " + result);
+        HandResult result = detector.evaluateHands(player, table);
+        System.out.println("Wheel straight flush test: expected StraightFlush, got " + result.getHandRank());
     }
 }

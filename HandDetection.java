@@ -1,9 +1,10 @@
 package Poker_Project;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+
+
 
 public class HandDetection
 {
@@ -54,9 +55,11 @@ public class HandDetection
             }
         }
 
-        System.out.println(rankCount);  // print it out for testing
 
 
+
+
+        // see how many cards are of matching values - uses combined cards (table + players hand) - will be used when evaluating hand types and strength
         int pairs = 0;
         int threes = 0;
         int fours = 0;
@@ -78,7 +81,7 @@ public class HandDetection
             } 
         }
 
-        System.out.println("Pairs: " + pairs + " Threes: " + threes + " Fours: " + fours);
+        
 
 
 
@@ -100,17 +103,74 @@ public class HandDetection
         // inside every block, we return Hand.Rank.xyz, and the array lists of tieBreakValues (the kickers are at the end of the list, the cards that make up the hand are the first few)
                                                                                                 // This is so if we have a pair of 4's, its stronger than one 10(King), but if both players have a pair of 4's, then the King is evaluated next 
 
-        if (straightFlushHigh == 14)
+        if (straightFlushHigh == 14)    
         {
-            return new HandResult(HandRank.RoyalFlush, new ArrayList<>());    
+            ArrayList<Integer> tiebreakValues = new ArrayList<>();
+
+            tiebreakValues.add(straightFlushHigh);
+
+            // Royal Flush hand case, - if there is a straight flush, that has a straightHigh value of 14 (meaning it ended on 14)
+            // this means the straight has to be 10, J, Q, K, A (ending on A, 14)
+
+            // Also is a flush, that check is also handled from inside of its method - findStraightFlush
+
+
+            // This is almost identical to straightFlushHigh code, but we only enter this block if the high value is 14.
+
+
+
+            return new HandResult(HandRank.RoyalFlush, tiebreakValues);    
         }
         else if (straightFlushHigh > 0)
         {
-            return new HandResult(HandRank.StraightFlush, new ArrayList<>());
+
+            ArrayList<Integer> tieBreakValues = new ArrayList<>();
+
+            tieBreakValues.add(straightFlushHigh);
+
+
+            /* Straight and Straight flush are simple, as the logic is already handles inside of findStraightHigh, and findStraightFlush
+
+            these methods run the logic whether a straight exists or not
+
+            if it does, then straightHigh, or straightFlushHigh will be given a value,
+
+            if not then they will remain 0
+
+
+            the if - else chain looks to see if these values are > 0, if not then skipped - which is why its so simple
+
+
+            */
+
+
+            return new HandResult(HandRank.StraightFlush, tieBreakValues);
         }
-        else if (fours >= 1)
+        else if (fours == 1)
         {
-            return new HandResult(HandRank.FourOfAKind, new ArrayList<>());
+
+            ArrayList<Integer> tieBreakValues = new ArrayList<>();
+            ArrayList<Integer> kickers = new ArrayList<>();
+
+            for (Rank rank : rankCount.keySet())
+            {
+                if (rankCount.get(rank) == 4)
+                {
+                    tieBreakValues.add(rank.getValue());    // if four matching values (four of a kind) add this value into the tieBreakValues array list  
+                }    
+                else    // using else instaed of else if == 1, for handling edge cases of four of a kind and a three of a kind. if it was else if == 1, then three of a kind would be skipped over (same for pair etc)
+                {
+                    kickers.add(rank.getValue());           // if not in four of a king, add to kickers 
+                }
+            }
+
+            ArrayList<Integer> fromKickers = getFromKickers(kickers, 1); // Only need 1 from kickers
+
+
+            tieBreakValues.addAll(fromKickers);
+
+
+            return new HandResult(HandRank.FourOfAKind, tieBreakValues);
         }
         else if ((threes >= 1 && pairs >= 1) || threes >= 2)  // Full house can either be 1 three and pair combined, or 2 threes, using 3 from one and 2 from another
         {
@@ -118,8 +178,8 @@ public class HandDetection
             ArrayList<Integer> tieBreakValues = new ArrayList<>();
             // dont need kickers in this class, as we only ever use three of a kind and pair combined.
 
-            ArrayList<Integer> threeOfAKind = new ArrayList<>();
-            ArrayList<Integer> onePairs = new ArrayList<>();
+            ArrayList<Integer> threeOfAKind = new ArrayList<>();    // list containing threes found (will be atleast one as full hosue)
+            ArrayList<Integer> onePairs = new ArrayList<>();        // list containing pairs found (will be atleast one as full house)
 
             for (Rank rank : rankCount.keySet())
             {
@@ -133,6 +193,7 @@ public class HandDetection
                 }
 
             }
+
 
             threeOfAKind.sort(Collections.reverseOrder());
             
@@ -172,14 +233,10 @@ public class HandDetection
 
 
 
-            flushValues.sort(Collections.reverseOrder());   // Sort kickers from High -> Low
+            ArrayList<Integer> fromKickers = getFromKickers(flushValues, 5);    // using flushValues - more appropriate name for the list
+            // requesting 5 values. There could be 6 of the same suit, but we can only play / use a hand of size 5
 
-            // loop through and add 5 cards into tieBreakValues
-            for (int i = 0; i < 5; i++)
-            {
-                tieBreakValues.add(flushValues.get(i));     // When adding new values to list, they get added onto the end
-            }
-
+            tieBreakValues.addAll(fromKickers);
 
 
             return new HandResult(HandRank.Flush, tieBreakValues);
@@ -223,32 +280,27 @@ public class HandDetection
 
             for (Rank rank : rankCount.keySet())    // .keySet gets all available keys (Ace: 14, King: 13) .getValue() gets the integer
             {
-                if (rankCount.get(rank) == 3)
+                if (rankCount.get(rank) == 3)   // if the same rank appears 3 times 
                 {
                     tieBreakValues.add(rank.getValue());
                 }
                 else
                 {
-                    kickers.add(rank.getValue());
+                    kickers.add(rank.getValue());   // if it doesnt, add it into kickers
                 }
             }
 
 
-            kickers.sort(Collections.reverseOrder());
 
+            ArrayList<Integer> fromKickers = getFromKickers(kickers, 2);
 
-            for (int i = 0; i < 2; i++) // only add 2 cards from kickers into the tieBreakValues (three of a kind - three cards but shown as 1 value in tieBreakValues)
-            {
-                tieBreakValues.add(kickers.get(i));    
-            }
-
-
-            
+        
+            tieBreakValues.addAll(fromKickers);
 
 
             return new HandResult(HandRank.ThreeOfAKind, tieBreakValues);
         }
-        else if (pairs == 2)
+        else if (pairs >= 2) // Pairs - has to be >= 2, as 
         {
 
             ArrayList<Integer> tieBreakValues = new ArrayList<>();
@@ -258,7 +310,7 @@ public class HandDetection
             {
                 if (rankCount.get(rank) == 2)
                 {
-                    tieBreakValues.add(rank.getValue());    // This method will end up adding 2 values, as this only runs if 2 pair hand is fount / valid  
+                    tieBreakValues.add(rank.getValue());    // if same rank found twice, add this rank, as its a pair 
                 }   
                 else
                 {
@@ -266,25 +318,24 @@ public class HandDetection
                 }
             }
 
-            // incase we have 3 pairs (possible with 7 cards) we need to find the top 2 pairs, and add the second pair value to kicker list
-            tieBreakValues.sort(Collections.reverseOrder());    
-            if (tieBreakValues.size() == 3)
+
+            tieBreakValues.sort(Collections.reverseOrder());
+
+            if (tieBreakValues.size() == 3) // Incase there are 3 pairs inside of tieBreakValues
             {
-                kickers.add(tieBreakValues.remove(2));
+                kickers.add(tieBreakValues.remove(2));  // Move weaker pair value from tieBreakValues into kickers (could still be used to see who won) 
             }
 
 
-            kickers.sort(Collections.reverseOrder());   // Sort this list in reverse order - Highest to lowest
+            ArrayList<Integer> fromKickers = getFromKickers(kickers, 1);    // Gets 1 from kickers
 
 
-            // dont need to loop this - only 1 extra card value from kickers needs to be added (two pair hand type is already 4 cards) - winner hand is always decided on only 5 cards
-            tieBreakValues.add(kickers.get(0));
-            
+
+            tieBreakValues.addAll(fromKickers);     // Uses addAll to add them into tieBreakValues
 
             
 
             // tieBreakValues needs to be made up of 5 cards in total - a pair is alreayd 2 cards, shown as 1 value, two pair is 4 values
-
 
             return new HandResult(HandRank.TwoPair, tieBreakValues);    
         }
@@ -292,28 +343,27 @@ public class HandDetection
         {
             // if both players have a one pair, we will need ot see which is stronger, which is what the below code is for
 
-
             ArrayList<Integer> tieBreakValues = new ArrayList<>();  // This list contains the value of the cards that make up the pair
             ArrayList<Integer> kickers = new ArrayList<>();         // This list contains the other cards in the hand - if both contain pair of same cards, the decider goes down to strength of other remaining cards.
 
-            for (Rank rank : rankCount.keySet())
+
+            for (Rank rank : rankCount.keySet())    
             {
-                if (rankCount.get(rank) == 2)
+                if (rankCount.get(rank) == 2)   // if 2 of the same rank cards, add into tiebBreakValues
                 {
                     tieBreakValues.add(rank.getValue());
                 }
                 else
                 {
-                    kickers.add(rank.getValue());
+                    kickers.add(rank.getValue());   // else add them into kickers 
                 }
             }
 
-            kickers.sort(Collections.reverseOrder());   // Sort this kickers list out to make it go from high to low in value
 
-            for (int i = 0; i < 3; i++)     // Add the first 3 highest values from Kickers into the tieBreakValues.
-            {
-                tieBreakValues.add(kickers.get(i));
-            }   
+            ArrayList<Integer> fromKickers = getFromKickers(kickers, 3);    // this method takes kickers and extracts 3 from it
+
+
+            tieBreakValues.addAll(fromKickers);     // adds the 3 from kickers into tieBreakValues
 
 
             return new HandResult(HandRank.OnePair, tieBreakValues);    // doesnt give user a hand rank yet, this line just stores the HandRank, and values along with it for further evaluation later
@@ -331,25 +381,13 @@ public class HandDetection
                 kickers.add(rank.getValue());
             }
 
+            ArrayList<Integer> fromKickers = getFromKickers(kickers, 5);    // This method gets 5 first values from kickers and stores in temp arraylist
 
-            kickers.sort(Collections.reverseOrder());   // Sort highest -> Lowest
+            tieBreakValues.addAll(fromKickers); // .addAll method adds all values from one list. into another.
 
-
-            for (int i = 0; i < 5; i++) // add 5 cards into tieBreakValues (highest added first, then lower ones) - first card is the high card (Highest card thats been dealt), then the other 4 are the kickers
-            {
-                tieBreakValues.add(kickers.get(i));    
-            }
-
-
+            
             return new HandResult(HandRank.HighCard, tieBreakValues);
         }
-
-
-
-
-
-
-        
 
 
     }// evaluate hands
@@ -470,7 +508,7 @@ public class HandDetection
 
         // hashmap.put('key', value) inserts a new / changes a key value pair, if key exists already, it overrides it
 
-        System.out.println(suitCount);
+
 
         Suit flushSuit = null;      // Set to null so that I dont get error in code - error being flusSuit may not have value set to it, so wont be able to return it
                                     // But I know it will have a value set to it based on the program logic and flow
@@ -521,9 +559,6 @@ public class HandDetection
 
 
 
-
-
-
     /* Find Royal Flush
     
     To find a royalFlush, its the exact same principle as finding a StraightFlush, but the highest card must be an Ace, or of value == 14
@@ -537,7 +572,40 @@ public class HandDetection
     (if straightFlushHigh == 14, meaning Flush ended on an Ace (10, J, Q, K, A))
     */
 
+    
+
+    // Loop to get 'n' numbers from kickers list, saves me re-wrting this loop many times inside of the hand-assignment if-else chain.
+    private ArrayList<Integer> getFromKickers(ArrayList<Integer> kickers, int n)
+    {
+        kickers.sort(Collections.reverseOrder());
+
+        ArrayList<Integer> fromKickers = new ArrayList<>(); // New temp array list, to get 'n' values from inside of kickers list
+
+        int sizeOfKickers = kickers.size();
+
+        if (sizeOfKickers > n)  // If we ask for n, (3) but kickers is currently 5 big, we can run it the amount asked for without it breaking 
+        {
+            for (int i = 0; i < n; i++)
+            {
+                fromKickers.add(kickers.get(i));
+            }
+        }
+        else    // else if we ask for n (3), but kickers is currently 2 big, we only run it the amount of times we can, without it breaking
+        {       // if kickers is size 0, we run it while i < 0 (never) - Doesnt break
+            for (int i = 0; i < sizeOfKickers; i++)
+            {
+                fromKickers.add(kickers.get(i));
+            }
+        }
+
+
+        return fromKickers; // return the new temp list
+    }
+    // The whole premise for this method is so that if we requests 'n' and there isnt 'n' insife of the kickers list, it wont crash, we can handle it easier - also stops re-writing loads of code. 
+    // (Useful for the Medium difficulty bot)
 
 
 
-}
+
+
+}// end of class

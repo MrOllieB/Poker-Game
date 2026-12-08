@@ -87,16 +87,17 @@ public class GameFlow
 
         HandDetection detector = new HandDetection();   // Create instance of HandDetection class, to count the ranks in each hand + table.
 
-        System.out.println("player 1: ");
+
         HandResult p1HandRank = detector.evaluateHands(player1, table);         // This combines player1's card + table cards (to check for hand types across players hands and whats on the table)
         System.out.println();                           // because player could have pair of 9's, table could have extra 9, and 2 3's. Hand detected Full House
-        System.out.println(p1HandRank.getHandRank().ordinal());
+
         
 
-        System.out.println("Player 2: ");
-        HandResult p2HandRank = detector.evaluateHands(player2, table);         
+
+        HandResult p2HandRank = detector.evaluateHands(player2, table); // Combines players cards and tables cards into one, and then calls evaluate hands     
         System.out.println();
-        System.out.println(p2HandRank.getHandRank().ordinal());
+        // evaluate hands - big method in HandDetection, combines all cards, finds pairs, threes, fours, flushes, etc, finding best hand type and
+        // then assigning it to each player. Then checks hand against hand to see who wins 
 
 
         
@@ -205,12 +206,12 @@ public class GameFlow
                 continue;   // if pair card / two pair card / high card is same strength, continue and move onto next (kickers, or next pair value if two pair)
                 // Also means that result will be = 0
             }    
-            else if (p1TieBreakValues.get(i).equals(p2TieBreakValues.get(i)))
+            else if (p1TieBreakValues.get(i) > (p2TieBreakValues.get(i)))
             {
                 result = 1;     // if next card is greater p1 wins
                 break;  
             }
-            else if (p1TieBreakValues.get(i).equals(p2TieBreakValues.get(i)))
+            else if (p1TieBreakValues.get(i) < (p2TieBreakValues.get(i)))
             {
                 result = -1;    // or if p2 next card is greater p2 wins
                 break; 
@@ -218,6 +219,8 @@ public class GameFlow
         }
         return result;
     }
+    // This loop checks who's tieBreakValue at point (i) is greater (who wins)
+    // 0 = draw, split pot, 1 = p1 wins, -1 = p2 wins
 
 
 }
