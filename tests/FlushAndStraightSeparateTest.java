@@ -1,5 +1,5 @@
 package Poker_Project.tests;
-import Poker_Project.*;
+
 
 import Poker_Project.Card;
 import Poker_Project.HandDetection;
