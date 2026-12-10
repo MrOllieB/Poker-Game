@@ -6,9 +6,11 @@ public class Player
     private final Hands hand;   // wont change one dealt
     private int chips;
     private boolean hasFolded = false;
+    private boolean hasActed = false;
+    private int betThisRound;
 
 
-    Player(String name, Hands hand, int chips)
+    public Player(String name, Hands hand, int chips)
     {
         this.name = name;
         this.hand = hand;
@@ -53,6 +55,45 @@ public class Player
             return true;
         }
     }
+    
+
+    public boolean putInChips(int amount)
+    {
+        if (removeChips(amount))    // re using the function directly above, as it returns true or false whether the action can be completed or not 
+        {
+            betThisRound += amount;
+            return true;    
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+
+
+    public void resetBetThisRound()
+    {
+        betThisRound = 0;
+    }
+
+
+
+    public void markActed()
+    {
+        this.hasActed = true;
+    }
+
+
+
+    public void resetHasActed()
+    {
+        this.hasActed = false;
+    }
+
+
+
+
 
 
 
@@ -77,5 +118,19 @@ public class Player
     {
         return this.hasFolded;
     }
+
+
+    public boolean checkIfActed()
+    {
+        return this.hasActed;
+    }
+
+
+    public int getBetThisRound()
+    {
+        return this.betThisRound;
+    }
+
+
 
 }

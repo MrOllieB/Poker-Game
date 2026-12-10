@@ -2,9 +2,12 @@ package Poker_Project;
 
 import java.util.Scanner;
 import java.util.ArrayList;
-
+import java.util.List;
 public class GameFlow
 {
+
+    final int STARTING_CHIPS = 1000;
+    final int ANTE = 10;
 
 
     Scanner scanner = new Scanner(System.in);   // Scanner created, needed for choices
@@ -16,7 +19,12 @@ public class GameFlow
 
     ArrayList<Player> players = new ArrayList<>();
 
-    Player player1User = new Player("Player1User", player1Hand, 100);
+    Player player1User = new Player("Player1User", player1Hand, STARTING_CHIPS);
+
+
+
+    int pot = 0;
+    int currentBet = 0;
 
 
 
@@ -25,6 +33,8 @@ public class GameFlow
 
     public void Game()
     {
+
+
         // asking user how many bots they want to play against with exception handling for invalid choices
         int numberOfBots = 0;
         boolean choosingBots = true;
@@ -63,8 +73,39 @@ public class GameFlow
         players.add(player1User);
         for (int i = 0; i < numberOfBots; i++)
         {
-            players.add(new Player("Bot" + (i + 1), new Hands(deck), 100));
+            players.add(new Player("Bot" + (i + 1), new Hands(deck), STARTING_CHIPS));
         }
+
+
+        // CHIP TEST - make sure we havent lost any
+        int chipTest = 0;
+        for (Player player : players)
+        {
+            chipTest += player.getChips();
+        }
+        System.out.println(chipTest);
+
+
+        // Taking money for all players entering the game (Ante: cost of entering the game)
+        for (Player player : players)
+        {
+            if (player.removeChips(ANTE))
+            {
+                pot += ANTE;
+            }
+            else
+            {
+                System.out.println(player.getName() + " doesnt have enough chips, they only have " + player.getChips());
+                System.out.println("They are folding");
+                fold(player);
+            }
+        }
+
+
+
+
+
+
 
 
         // Deal 2 cards to each made player
@@ -75,24 +116,6 @@ public class GameFlow
                 DealToPlayer(players.get(j).getHand(), 1);  // Deal 1 card each loop over each player
             }
         }
-
-
-        // TEST
-        for (Player p : players)
-        {
-            System.out.println(p.getName());
-        }
-
-
-
-        for (Player p : players)
-        {
-            Hands hand = p.getHand();
-
-            hand.showHand();
-        }
-
-        // END OF TEST
 
 
 
@@ -109,11 +132,9 @@ public class GameFlow
 
         bettingRound();
 
-        if (countPlayersStillIn() == 1)
+        if (handIsOver())   // This functions checks to see if there is only 1 player left (if people have folded inside of the betting round)
         {
-            Player winner = findWinningPlayer();
-            System.out.println("Winner is: " + winner.getName() + "!");    
-            return;
+            return; // If only 1 player left, they get paid the pot, and this round ends 
         }
 
         // this is to check how many players are left (Who hasnt folded yet) - there needs to be atleast 2 players left in the game to continue player
@@ -128,11 +149,9 @@ public class GameFlow
 
         bettingRound(); // Enter the betting stage where player and bots can choose their actions
 
-        if (countPlayersStillIn() == 1)
+        if (handIsOver())
         {
-            Player winner = findWinningPlayer();
-            System.out.println("Winner is: " + winner.getName() + "!");
-            return;    
+            return;
         }
 
 
@@ -145,11 +164,9 @@ public class GameFlow
 
         bettingRound();
 
-        if (countPlayersStillIn() == 1)
+        if (handIsOver())
         {
-            Player winner = findWinningPlayer();
-            System.out.println("Winner is: " + winner.getName() + "!");
-            return;   
+            return;
         }
 
 
@@ -165,11 +182,9 @@ public class GameFlow
         bettingRound();
 
 
-        if (countPlayersStillIn() == 1)
+        if (handIsOver())
         {
-            Player winner = findWinningPlayer();
-            System.out.println("Winner is: " + winner.getName() + "!");
-            return;   
+            return;
         }
 
 
@@ -211,6 +226,15 @@ public class GameFlow
 
             HandResult result = detector.evaluateHands(player.getHand(), table);
 
+            // show this player's cards and hand ← add this
+            System.out.println(player.getName() + ":");
+            player.getHand().showHand();
+            System.out.println("→ " + result.getHandRank() + " " + result.getTieBreakValues());
+            System.out.println();
+
+
+
+
             if (bestResult == null)
             {
                 bestResult = result;
@@ -232,6 +256,8 @@ public class GameFlow
             {
                 winners.add(player);
             }
+
+
         }
 
 
@@ -239,32 +265,49 @@ public class GameFlow
         System.out.println("Game Over!");
         System.out.println("------------");
 
-        System.out.println("The winner of this game was:");
 
 
         if (winners.size() > 1)
         {
-            System.out.println("Split pot between:");
+            int splitPot = pot / winners.size();    // If more than one winner, split the pot betewen however many winners there are
+
+            System.out.println("Split pot between: ");
+
             for (Player player : winners)
             {
-                System.out.println(player.getName() + "With a hand of : " + bestResult.getHandRank());
+                player.addChips(splitPot);  
+                System.out.println(player.getName() + " With a hand of : " + bestResult.getHandRank());
                 System.out.println();    
-            }    
+            }
+            // this is outside the loop as it only needs to happen once (for first person added to winners list)
+            winners.get(0).addChips(pot % winners.size());    // If pot is 33 and 2 winners 33/2 = 16.5, modulo function means we get remainder 1, give this to first winner added to winners arraylist
         }
         else
         {
             for (Player player : winners)
             {
-                System.out.println(player.getName() + "With a hand of : " + bestResult.getHandRank()); 
+                player.addChips(pot);
+                System.out.println(player.getName() + " Wins with a hand of : " + bestResult.getHandRank()); 
                 System.out.println();  
             }
             System.out.println("------------");
         }
+        pot = 0;    // Resetting the pot after the game
 
 
 
+        // Chips test to make none were lost:
 
-    }
+        chipTest = 0;
+        for (Player player : players)
+        {
+            chipTest += player.getChips();
+        }
+        System.out.println(chipTest);
+
+        System.out.println("Users chips: " + player1User.getChips());
+
+    }// Game()
 
 
 
@@ -322,21 +365,27 @@ public class GameFlow
 
 
     // This method evaluated the decisions of the players and bots
-    public void EvaluateDecision(String user_decision, Player player)
+    public void EvaluateDecision(String user_decision, Player player, int owed)
     {
         switch (user_decision) {
             case "1":
-                System.out.println(player.getName() + "Checks");
+                check(player);
                 break;
             case "2":
-                System.out.println("Bet");
-                System.out.println("User increasing their bet");
+                raise(player, owed, askRaiseAmount(player, owed));
                 break;
             case "3":
-                System.out.println("Fold");
-                player.playerFolded();
+                fold(player);
                 break;
-
+            case "4":
+                call(player, owed);
+                break;
+            case "5":
+                raise(player, owed, askRaiseAmount(player, owed));
+                break;
+            case "6":
+                fold(player);
+                break;
 
 
             default:
@@ -346,20 +395,143 @@ public class GameFlow
     }
 
 
+    // helper function for evaluate decision
+    public void check(Player player)
+    {
+        System.out.println(player.getName() + " checks");
+        player.markActed(); // marks that the player has done something this round
+    }
+
+
+    // helper function for evaluate decision
+    public void call(Player player, int owed)
+    {
+        if (player.putInChips(owed))    // if they have the available chips to match the bet
+        {
+            System.out.println(player.getName() + " calls (" + owed + ")"); 
+            player.markActed(); // marks that the player has done something this round
+
+            pot += owed;
+        }
+    }
+
+    // helper function for evaluate decition
+    public void raise(Player player, int owed, int raiseAmount)
+    {
+        int chipsToAdd = owed + raiseAmount;
+
+        if (player.putInChips(chipsToAdd))
+        {
+            pot += chipsToAdd;
+            currentBet += raiseAmount;
+            player.markActed();
+            for (Player p : players)
+            {
+                if (p.checkIfFolded())
+                {
+                    continue;    
+                }
+                if (p == player)
+                {
+                    continue;    
+                }
+                else
+                {
+                    p.resetHasActed();
+                }
+            }
+        }
+
+        System.out.println(player.getName() + " raises by: " + raiseAmount);
+    }
+
+    // method that asks the player how much they want to raise by, when they have chosen to raise
+    public int askRaiseAmount(Player player, int owed)
+    {
+        while (true)
+        {
+            System.out.println("You currently have: " + player.getChips() + ", calling costs: " + owed + ".");
+            System.out.println("Raise by how much: ");
+
+            String input = scanner.nextLine();
+
+            int raiseAmount = 0;    // defined inside the loop so it sets to 0 each time until valid input
+
+            // Exception handling, incase they enter a non int, or value that cannot be parsed into an int
+            try 
+            {
+                raiseAmount = Integer.parseInt(input); // if this works it moves onto next steps
+            }
+            catch (NumberFormatException e) // if doesnt work due to this error message here, gets handled below:
+            {
+                System.out.println("Invalid number, please enter an integer");
+                continue; // basically says - go back to the top of the while loop and start again
+            }
+            
+            // handling numbers that cannot work:
+            if (raiseAmount <= 0)   // if trying to raise by 0 or less than, or cannot affort to raise by that much, skip this try
+            {
+                System.out.println("Amount you are trying to raise must be greater than 0, try again.");
+                continue;
+            }
+            else if (owed + raiseAmount > player.getChips())
+            {
+                System.out.println("You do not have enough chips to raise this amount.");
+                continue;
+            }
+            else
+            {
+                return raiseAmount; // if all works and passes, return this int amount
+            }
+        }
+    }
+
+
+    // helper function for evaluate decision
+    public void fold(Player player)
+    {
+        System.out.println(player.getName() + " folds");
+        player.playerFolded();  // marks that the player has done something this round 
+    }   
+
+
 
     // This simplifies printing out the decision menu for the user / player to choose an option from. Used in bettingRound
-    public String DecisionTime()
+    public String DecisionTime(Player player, int owed)
     {
-        System.out.println("Decision: ");
+        while (true)
+        {
+          
+            List<String> validChoices;  // creates a list, the list will be populated depending on which branch we enter.
 
-        System.out.println("1. Check");
-        System.out.println("2. Bet");
-        System.out.println("3. Fold");
+            if (owed == 0)
+            {
+                System.out.println("1. Check   2. Bet   3. Fold");
+                validChoices = List.of("1", "2", "3");  // entered this branch, list will be made up of these choices
+            }
+            else if (owed > player.getChips())  // if someone has raised, but this player cant match that current call, they auto fold
+            {
+                System.out.println("You can't afford to call " + owed + " (you have " + player.getChips() + ")");
+                System.out.println("6. Fold");
+                validChoices = List.of("6");
+            }
+            else
+            {
+                System.out.println("4. Call (" + owed + ")   5. Raise   6. Fold");
+                validChoices = List.of("4", "5", "6");  // entered this branch, list will be made up of these choices
+            }
 
-        System.out.print("Choose 1-3: ");
-        String user_decision = scanner.nextLine();
+            String choice = scanner.nextLine(); // read the user input
 
-        return user_decision;
+            if (validChoices.contains(choice))  // check if the users input is in the list of valid choices
+            {
+                return choice;    
+            }
+            else    // if not then re-loop until valid choice made.
+            {
+                System.out.println("Invalid choice, try again.");
+            }        
+        }
     }
 
 
@@ -369,22 +541,72 @@ public class GameFlow
     // brings up menu for player to choose what they want to do
     public void bettingRound()
     {
+        // Reset this for new round, because no one has bet yet this round (if someone calls, the other players either need to match or raise higher)
+        currentBet = 0;
+
+        // loop over each player resetting each status that matters here
         for (Player player : players)
         {
-            if (player.checkIfFolded() == true)
+            player.resetBetThisRound(); 
+            player.resetHasActed();    
+        }
+
+        // keep going around the table until the round is finished 
+
+        // while the game is valid - round still going, and atleast 2 players still in
+        while (!isRoundFinished() && countPlayersStillIn() >= 2)
+        {
+            
+            for (Player player : players)
             {
-                continue;    
-            }
-            else if (player.getName().contains("Bot"))
-            {
-                EvaluateDecision("1", player);
-            }
-            else
-            {
-                EvaluateDecision(DecisionTime(), player);
+
+                // Skip anyone who doesnt need a turn
+                if (player.checkIfFolded())
+                {
+                    continue;   
+                }
+                if (player.checkIfActed() && player.getBetThisRound() == currentBet)
+                {
+                    continue;   // if they have made a choice and if they have matched the current bet, skip them / move onto next players
+                }
+
+
+                int owed = currentBet - player.getBetThisRound();   // if someone has raised, we need to work out how much other players need to call (match)
+
+                // If they are a bot, pre-made decisisions (for now / easy bot, harder bots will make their own decisions)
+                if (player.getName().contains("Bot"))
+                {
+                    if (owed == 0)
+                    {
+                        check(player);
+                    }
+                    else if (owed > player.getChips())
+                    {
+                        fold(player);    
+                    }
+                    else
+                    {
+                        call(player, owed);
+                    }
+                }
+                else    // if not a bot (user) - ask them to make their own decisions
+                {   
+                    EvaluateDecision(DecisionTime(player, owed), player, owed);
+                }
+
+
+                if (countPlayersStillIn() == 1)
+                {
+                    break;
+                }
+                // ^ This is for the sequence that: if inside of betting round, it find that there is only 1 player left, then it exits straight away, in GameFlow, 
+                // right after betting round it checks if the hand is over HandIsOver(), and if it is, it pays the final winner, announces it, and this game round ends 
+
             }
         }
-    }
+    }// bettingRound()
+
+
 
 
     // This method loops through all players and find one that isnt folded - This will be the winner, only called when not enough players left to carry on play
@@ -398,6 +620,28 @@ public class GameFlow
             } 
         }
         return null;
+    }
+
+
+    // This method is used after the bettingRound
+    public boolean handIsOver()
+    {
+        if (countPlayersStillIn() == 1)
+        {
+            Player winner = findWinningPlayer();
+
+            System.out.println("Winner is: " + winner.getName() + "! Winning " + pot + "!");
+
+            winner.addChips(pot);
+
+            pot = 0;
+
+            return true;    // if 1 player is left, they get paid and this returns true. in the check in GameFlow if this returns true, the round is over
+        }
+        else
+        {
+            return false;   // if more than 1 player left, game carries on and it doesnt Exit GameFlow
+        }
     }
 
 
@@ -430,5 +674,33 @@ public class GameFlow
     // This loop checks who's tieBreakValue at point (i) is greater (who wins)
     // 0 = draw, split pot, 1 = p1 wins, -1 = p2 wins
 
+
+
+
+    // This method checks if the betting round can finish 
+    public boolean isRoundFinished()
+    {
+        for (Player player : players)
+        {
+            if (player.checkIfFolded()) // if player is folded - skip them theyre not involved in the betting round
+            {
+                continue;    
+            }    
+            else    // if not folded
+            {
+                if (!player.checkIfActed()) 
+                {
+                    return false;   // if they havent acted - dont end betting round yet
+                }
+
+
+                if (player.getBetThisRound() != currentBet)
+                {
+                    return false;   // if they havent matched the current bet (called (matched) or raised againt to bet even more) - dont end betting round yet
+                }
+            }
+        }
+        return true;    // if they havent folded, have acted, and have met the bet required, then it can end
+    }   
 
 }
