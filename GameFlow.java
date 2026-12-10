@@ -8,6 +8,7 @@ public class GameFlow
 
     final int STARTING_CHIPS = 1000;
     final int ANTE = 10;
+    Difficulty botDifficulty;
 
 
     Scanner scanner = new Scanner(System.in);   // Scanner created, needed for choices
@@ -16,7 +17,7 @@ public class GameFlow
 
     Hands player1Hand = new Hands(deck);
     Hands table = new Hands(deck);
-
+    
     ArrayList<Player> players = new ArrayList<>();
 
     Player player1User = new Player("Player1User", player1Hand, STARTING_CHIPS);
@@ -30,11 +31,9 @@ public class GameFlow
 
 
 
-
+    // This method sets up the hands we are going to play (hands - rounds)
     public void Game()
     {
-
-
         // asking user how many bots they want to play against with exception handling for invalid choices
         int numberOfBots = 0;
         boolean choosingBots = true;
@@ -75,6 +74,105 @@ public class GameFlow
         {
             players.add(new Player("Bot" + (i + 1), new Hands(deck), STARTING_CHIPS));
         }
+
+
+
+        while (true)
+        {
+
+            // running 2 checks to see if players have enough to even start the game
+
+            if (player1User.getChips() < ANTE)
+            {
+                System.out.println("User does not have enough chips to play on");
+                return; // if user doesnt have enough - end game completely
+            }
+
+            // check if any bots done have enough
+            ArrayList<Player> keep = new ArrayList<>();
+            for (Player player : players)
+            {
+                if (player.getChips() >= ANTE)
+                {
+                    keep.add(player);   // if they have enough to carry on, add them to the keep playing list
+                }    
+                else
+                {
+                    System.out.println(player.getName() + " is out of the game, not enough chips to pay the ANTE"); // if not enough to pay the ANTE then they are not added to the keep list
+                }
+            }
+            players = keep; // set players to be = to the new list of players that can continue playing on 
+
+
+            // Check if every player is out but me:
+            if (players.size() == 1)    // this works as I pass the test above (having enough chips to play on) but the bots dont
+            {
+                System.out.println("You Win! Every bot is out of chips!");
+                System.out.println("Your ending chips: " + player1User.getChips());
+                return;
+            }
+
+
+
+            playHand(); // loop for the actual game and gameplay
+            
+
+
+            //TESTING
+            for (Player player : players)
+            {
+                System.out.println(player.getName() + ": " + player.getChips() + " chips");
+            }
+
+
+
+            while (true)
+            {
+                System.out.println("Play another hand Y/N: ");
+                
+                String playAgain = scanner.nextLine().toLowerCase();
+
+                
+                
+                if (playAgain.equals("y"))
+                {
+                    break;    
+                }
+                else if (playAgain.equals("n"))
+                {
+                    return;    
+                }
+                else
+                {
+                    System.out.println("Please type y or n");
+                }
+            }
+        }
+    }// Game()
+
+
+
+
+
+
+
+    // This all used to live inside of Game() - but to make the actual game play part replayable, makes sense to put it all in another method so we can call when we want to do a new round.
+    // What remains inside of Game() is the setup part which only needs to run once 
+    public void playHand()
+    {
+
+        currentBet = 0;
+
+        deck.resetDeck();
+
+
+        for (Player player : players)
+        {
+            player.getHand().clearHand();
+            player.resetFoldStatus();
+            player.resetBetThisRound();   
+        }
+        table.clearHand();
 
 
         // CHIP TEST - make sure we havent lost any
@@ -262,7 +360,7 @@ public class GameFlow
 
 
         System.out.println("------------");
-        System.out.println("Game Over!");
+        System.out.println("Hand Over!");
         System.out.println("------------");
 
 
@@ -307,7 +405,7 @@ public class GameFlow
 
         System.out.println("Users chips: " + player1User.getChips());
 
-    }// Game()
+    }// playHand()
 
 
 
@@ -440,9 +538,8 @@ public class GameFlow
                     p.resetHasActed();
                 }
             }
+            System.out.println(player.getName() + " raises by: " + raiseAmount);
         }
-
-        System.out.println(player.getName() + " raises by: " + raiseAmount);
     }
 
     // method that asks the player how much they want to raise by, when they have chosen to raise

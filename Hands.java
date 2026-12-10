@@ -43,4 +43,10 @@ public class Hands
         handCreated.add(c);
     }
 
+
+    public void clearHand() // used when re-setting the hand, cards will be dealt again so players get a fresh hand to play with
+    {
+        handCreated.clear();
+    }
+
 }
