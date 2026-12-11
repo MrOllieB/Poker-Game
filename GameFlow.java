@@ -9,6 +9,7 @@ public class GameFlow
     final int STARTING_CHIPS = 1000;
     final int ANTE = 10;
     Difficulty botDifficulty;
+    BotStrategy botBrain;
 
 
     Scanner scanner = new Scanner(System.in);   // Scanner created, needed for choices
@@ -17,7 +18,7 @@ public class GameFlow
 
     Hands player1Hand = new Hands(deck);
     Hands table = new Hands(deck);
-    
+
     ArrayList<Player> players = new ArrayList<>();
 
     Player player1User = new Player("Player1User", player1Hand, STARTING_CHIPS);
@@ -36,8 +37,7 @@ public class GameFlow
     {
         // asking user how many bots they want to play against with exception handling for invalid choices
         int numberOfBots = 0;
-        boolean choosingBots = true;
-        while (choosingBots)
+        while (true)
         {
             System.out.println("How many bots to play against (2 - 5): ");
             String input = scanner.nextLine();  // Reads the whole line, pressing enter included as "\n"
@@ -62,6 +62,76 @@ public class GameFlow
             {
                 System.out.println("Invalid number of bots chosen");
             }
+        }
+
+
+        // Choosing bot difficulty (Easy, Medium Insane)
+        int botDifficultyInt = 0;
+        while (true)
+        {
+            System.out.println("Choose bot difficulty: 1. Easy   2. Medium   3. Insane");
+
+            String input = scanner.nextLine();
+
+
+            try 
+            {
+                botDifficultyInt = Integer.parseInt(input); // if this works it moves onto next steps
+            }
+            catch (NumberFormatException e) // if doesnt work due to this error message here, gets handled below:
+            {
+                System.out.println("Invalid number, please enter an integer");
+                continue; // basically says - go back to the top of the while loop and start again
+            }
+
+            // Check if the int is valid or not 
+            if (botDifficultyInt <= 0)
+            {
+                System.out.println("Invalid number, please enter a number greater than 0");    
+                continue;
+            }
+            else if (botDifficultyInt > 3)
+            {
+                System.out.println("Invalid number, please enter a number 1-3");
+                continue;    
+            }
+            else
+            {
+                break;
+            }
+        }// choosing bot difficulty
+
+
+        if (botDifficultyInt == 1)
+        {
+            botDifficulty = Difficulty.EASY;    
+        }
+        else if (botDifficultyInt == 2)
+        {
+            botDifficulty = Difficulty.MEDIUM;    
+        }
+        else if (botDifficultyInt == 3)
+        {
+            botDifficulty = Difficulty.INSANE;    
+        }
+
+
+        // Make the botBrain
+        switch (botDifficulty)
+        {
+            case EASY:
+                botBrain = new EasyBot();
+                break;
+            case MEDIUM:
+                botBrain = new EasyBot();
+                break;
+            case INSANE:
+                botBrain = new EasyBot();
+                break;
+
+
+            default:
+                break;
         }
 
 
@@ -673,18 +743,8 @@ public class GameFlow
                 // If they are a bot, pre-made decisisions (for now / easy bot, harder bots will make their own decisions)
                 if (player.getName().contains("Bot"))
                 {
-                    if (owed == 0)
-                    {
-                        check(player);
-                    }
-                    else if (owed > player.getChips())
-                    {
-                        fold(player);    
-                    }
-                    else
-                    {
-                        call(player, owed);
-                    }
+                    BotDecision decision = botBrain.decide(player, owed, pot, table);
+                    doBotDecision(player, owed, decision);
                 }
                 else    // if not a bot (user) - ask them to make their own decisions
                 {   
@@ -799,5 +859,68 @@ public class GameFlow
         }
         return true;    // if they havent folded, have acted, and have met the bet required, then it can end
     }   
+    
 
+
+
+    // This method looks at BotDecision's decision using decision.getAction(), this got its action from EasyBosy.java, the decision making part
+
+    // This method also only looks at the decision.getAction and checks that it is legal (another layer of security), for example the Insane bot could choose to do something that it cant
+    // This switch statement of if else stops that from happening if it cant.
+    public void doBotDecision(Player player, int owed, BotDecision decision)
+    {
+        switch (decision.getAction())   // gets CHECK FOLD RAISE CALL
+        {
+            case CHECK:
+                if (owed == 0)  // if doesnt owe anything (no one has called)
+                {
+                    check(player);
+                }
+                else if (owed <= player.getChips()) // if someone has called and I now need to match
+                {
+                    call(player, owed);
+                }
+                else
+                {
+                    fold(player);   // if bot cant match what they've called, the bot folds
+                }
+                break;
+            case CALL:
+                if (owed == 0)
+                {
+                    check(player);    
+                }
+                else if (owed <= player.getChips())
+                {
+                    call(player, owed);
+                }
+                else
+                {
+                    fold(player);
+                }
+                break;
+            case RAISE:
+                int amount = decision.getAmount(); // how much the bot wants to raise
+                if (amount > 0 && owed + amount <= player.getChips())   // if they want to raise by > 0, and they can afford it, raise it
+                {
+                    raise(player, owed, amount);    
+                }   
+                else if (owed == 0) // if they cant do what theyve just asked above, auto check
+                {
+                    check(player);    
+                }
+                else if (owed <= player.getChips()) // If their raise was invalid, and they need to call, call
+                {
+                    call(player, owed);    
+                }
+                else
+                {
+                    fold(player);   // if they cant raise, cant check because they need to call, and cant call because they dont have enough, they auto fold
+                }
+                break;
+            case FOLD:
+                fold(player);
+                break;
+        }
+    }
 }
