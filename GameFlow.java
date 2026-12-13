@@ -123,10 +123,10 @@ public class GameFlow
                 botBrain = new EasyBot();
                 break;
             case MEDIUM:
-                botBrain = new EasyBot();
+                botBrain = new MediumBot();
                 break;
             case INSANE:
-                botBrain = new EasyBot();
+                botBrain = new MediumBot();
                 break;
 
 
@@ -922,5 +922,8 @@ public class GameFlow
                 fold(player);
                 break;
         }
-    }
+    }   // This function looks as the action given from BotDecision inside of the EasyBot or MediumBot. and just verifies that its valid.
+
+
+
 }

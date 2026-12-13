@@ -2,6 +2,11 @@ package Poker_Project;
 
 import java.util.Random;
 
+
+// This bot is the easiest difficulty - it makes its decisions based on a random roll and percentages.
+
+
+
 public class EasyBot implements BotStrategy
 {
 
