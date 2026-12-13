@@ -1,4 +1,4 @@
-package Poker_Project;
+package Poker_Project.bots;
 
 public enum Difficulty
 {

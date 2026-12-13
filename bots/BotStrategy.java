@@ -1,4 +1,7 @@
-package Poker_Project;
+package Poker_Project.bots;
+
+import Poker_Project.cards.*;
+import Poker_Project.game.*;
 
 public interface BotStrategy
 {

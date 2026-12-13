@@ -1,4 +1,6 @@
-package Poker_Project;
+package Poker_Project.game;
+
+import Poker_Project.cards.*;
 
 public class Player
 {

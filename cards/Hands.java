@@ -1,4 +1,4 @@
-package Poker_Project;
+package Poker_Project.cards;
 
 import java.util.ArrayList;
 

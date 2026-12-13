@@ -1,9 +1,10 @@
-package Poker_Project;
+package Poker_Project.bots;
 
 public class BotDecision
 {
     private final Action action;
     private final int amount;
+
 
 
     public BotDecision(Action action, int amount)

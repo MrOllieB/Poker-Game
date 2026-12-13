@@ -1,4 +1,4 @@
-package Poker_Project;
+package Poker_Project.cards;
 
 
 import java.util.ArrayList;
@@ -9,7 +9,7 @@ public class Deck
 {
     private final ArrayList<Card> cards = new ArrayList<>();    // new list of all possible 52 cards, 1 of each rank and suit (2 nested loops below)
 
-    Deck()  // This is a constructor - you can tell because there is no return type, and it has the same name as the class itself
+    public Deck()  // This is a constructor - you can tell because there is no return type, and it has the same name as the class itself
     {
         buildDeck();
     }

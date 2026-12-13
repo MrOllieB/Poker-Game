@@ -1,4 +1,9 @@
-package Poker_Project;
+package Poker_Project.game;
+
+import Poker_Project.cards.*;
+import Poker_Project.evaluation.*;
+import Poker_Project.bots.*;
+import Poker_Project.ui.*;
 
 import java.util.Scanner;
 import java.util.ArrayList;

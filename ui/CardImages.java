@@ -1,4 +1,6 @@
-package Poker_Project;
+package Poker_Project.ui;
+
+import Poker_Project.cards.*;
 
 import javax.swing.*;
 import java.awt.*;
