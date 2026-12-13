@@ -8,6 +8,7 @@ public class Player
     private boolean hasFolded = false;
     private boolean hasActed = false;
     private int betThisRound;
+    private String lastAction;
 
 
     public Player(String name, Hands hand, int chips)
@@ -92,6 +93,11 @@ public class Player
     }
 
 
+    public void setLastAction(String action)
+    {
+        this.lastAction = action;
+    }
+
 
 
 
@@ -131,6 +137,9 @@ public class Player
         return this.betThisRound;
     }
 
-
+    public String getLastAction()
+    {
+        return this.lastAction;
+    }
 
 }

@@ -9,11 +9,13 @@ public class Poker
         System.out.println("Starting Game");
 
 
-        GameFlow game = new GameFlow();
+        PokerGUI gui = new PokerGUI();  // This makes a new instance of PokerGUI (the window the game runs inside of)
+        GameFlow game = new GameFlow(gui);  // we are passing this instance into the constructor inside of GameFlow, which assigns it to itself (this.gui = gui)
 
+        game.Game();    // then this line runs the actual game (Game() is where the whole game logic runs, found inside of GameFLow())
 
-        game.Game();    
-
+        
+        System.exit(0);
 
     }
 }

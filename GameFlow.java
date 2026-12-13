@@ -3,8 +3,21 @@ package Poker_Project;
 import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.List;
+
+
 public class GameFlow
 {
+
+    PokerGUI gui;   // creating a variable called gui, of type PokerGUI
+
+
+    public GameFlow(PokerGUI gui)
+    {
+        this.gui = gui; // this gives GameFlow access to the gui window
+    }
+    // i've done it this way so that I can code GameFlow and the whole programs logic as I like, then instead of re-doing it all to suit a GUI flow
+    // I can just let GameFlow run as it was built, inside of that window.
+
 
     final int STARTING_CHIPS = 1000;
     final int ANTE = 10;
@@ -35,71 +48,84 @@ public class GameFlow
     // This method sets up the hands we are going to play (hands - rounds)
     public void Game()
     {
-        // asking user how many bots they want to play against with exception handling for invalid choices
-        int numberOfBots = 0;
-        while (true)
-        {
-            System.out.println("How many bots to play against (2 - 5): ");
-            String input = scanner.nextLine();  // Reads the whole line, pressing enter included as "\n"
 
-            // try catch statement for my exception handling
-            try     
-            {
-                numberOfBots = Integer.parseInt(input); // If it can successfully parse move on
-            }
-            catch (NumberFormatException e)
-            {
-                System.out.println("Please enter a number: ");  // if it cant, it will print this message
-                continue;       // This line makes it skip the checks below (as not even needed yet), and start again from top, prompting them to input a number
-            }
+        // This big block of code that has been commented out - Was needed for when the game ran in the terminal (needed the try catch() logic to validate user input)
+        // But now as I have built and implemented the gui, we can display to users only the valid options, so we dont need input validation anymore.
 
-            // Once int has been input, check if its valid int
-            if (numberOfBots >= 2 && numberOfBots <= 5)
-            {
-                break;
-            }
-            else
-            {
-                System.out.println("Invalid number of bots chosen");
-            }
-        }
+
+        // // asking user how many bots they want to play against with exception handling for invalid choices
+        // int numberOfBots = 0;
+        // while (true)
+        // {
+        //     System.out.println("How many bots to play against (2 - 5): ");
+        //     String input = scanner.nextLine();  // Reads the whole line, pressing enter included as "\n"
+
+        //     // try catch statement for my exception handling
+        //     try     
+        //     {
+        //         numberOfBots = Integer.parseInt(input); // If it can successfully parse move on
+        //     }
+        //     catch (NumberFormatException e)
+        //     {
+        //         System.out.println("Please enter a number: ");  // if it cant, it will print this message
+        //         continue;       // This line makes it skip the checks below (as not even needed yet), and start again from top, prompting them to input a number
+        //     }
+
+        //     // Once int has been input, check if its valid int
+        //     if (numberOfBots >= 2 && numberOfBots <= 5)
+        //     {
+        //         break;
+        //     }
+        //     else
+        //     {
+        //         System.out.println("Invalid number of bots chosen");
+        //     }
+        // }
+
+
+        // Ask how many bots using pop-up buttons, so only valid choices are possible
+        int choiceBots = gui.askChoice("How many bots do you want to play against?", new String[] {"2", "3", "4", "5"});
+        int numberOfBots = choiceBots + 2;      // button index 0 = "2" bots, so add 2
 
 
         // Choosing bot difficulty (Easy, Medium Insane)
-        int botDifficultyInt = 0;
-        while (true)
-        {
-            System.out.println("Choose bot difficulty: 1. Easy   2. Medium   3. Insane");
+        // int botDifficultyInt = 0;
+        // while (true)
+        // {
+        //     System.out.println("Choose bot difficulty: 1. Easy   2. Medium   3. Insane");
 
-            String input = scanner.nextLine();
+        //     String input = scanner.nextLine();
 
 
-            try 
-            {
-                botDifficultyInt = Integer.parseInt(input); // if this works it moves onto next steps
-            }
-            catch (NumberFormatException e) // if doesnt work due to this error message here, gets handled below:
-            {
-                System.out.println("Invalid number, please enter an integer");
-                continue; // basically says - go back to the top of the while loop and start again
-            }
+        //     try 
+        //     {
+        //         botDifficultyInt = Integer.parseInt(input); // if this works it moves onto next steps
+        //     }
+        //     catch (NumberFormatException e) // if doesnt work due to this error message here, gets handled below:
+        //     {
+        //         System.out.println("Invalid number, please enter an integer");
+        //         continue; // basically says - go back to the top of the while loop and start again
+        //     }
 
-            // Check if the int is valid or not 
-            if (botDifficultyInt <= 0)
-            {
-                System.out.println("Invalid number, please enter a number greater than 0");    
-                continue;
-            }
-            else if (botDifficultyInt > 3)
-            {
-                System.out.println("Invalid number, please enter a number 1-3");
-                continue;    
-            }
-            else
-            {
-                break;
-            }
-        }// choosing bot difficulty
+        //     // Check if the int is valid or not 
+        //     if (botDifficultyInt <= 0)
+        //     {
+        //         System.out.println("Invalid number, please enter a number greater than 0");    
+        //         continue;
+        //     }
+        //     else if (botDifficultyInt > 3)
+        //     {
+        //         System.out.println("Invalid number, please enter a number 1-3");
+        //         continue;    
+        //     }
+        //     else
+        //     {
+        //         break;
+        //     }
+        // }// choosing bot difficulty
+
+        int choiceDifficulty = gui.askChoice("Choose Bot Difficulty?", new String[] {"1. Easy", "2. Medium"});
+        int botDifficultyInt = choiceDifficulty + 1;     // need to + 1 as the switch statement was build on the code block above (when it ran in terminal)  
 
 
         if (botDifficultyInt == 1)
@@ -138,12 +164,28 @@ public class GameFlow
 
         System.out.println();
 
-        // adding all players into list of players.
+        // adding all players (bots + player) into list of players.
         players.add(player1User);
         for (int i = 0; i < numberOfBots; i++)
         {
             players.add(new Player("Bot" + (i + 1), new Hands(deck), STARTING_CHIPS));
         }
+
+
+
+        // new for PokerGUI - tell the GUI which bots exist (for HashMap in there)
+        ArrayList<String> botNames = new ArrayList<>();
+
+        for (Player player : players)
+        {
+            if (!player.getName().equals("Player1User"))    // if bot and not player:
+            {
+                botNames.add(player.getName());
+            }
+        }
+        gui.setupBots(botNames);
+
+
 
 
 
@@ -196,27 +238,47 @@ public class GameFlow
 
 
 
-            while (true)
-            {
-                System.out.println("Play another hand Y/N: ");
+            // The below loop was used in the terminal build for the project - it allows user to play on again if they want, or end their game now
+
+            // while (true)
+            // {
+            //     System.out.println("Play another hand Y/N: ");
                 
-                String playAgain = scanner.nextLine().toLowerCase();
+            //     String playAgain = scanner.nextLine().toLowerCase();
 
                 
                 
-                if (playAgain.equals("y"))
-                {
-                    break;    
-                }
-                else if (playAgain.equals("n"))
-                {
-                    return;    
-                }
-                else
-                {
-                    System.out.println("Please type y or n");
-                }
+            //     if (playAgain.equals("y"))
+            //     {
+            //         break;    
+            //     }
+            //     else if (playAgain.equals("n"))
+            //     {
+            //         return;    
+            //     }
+            //     else
+            //     {
+            //         System.out.println("Please type y or n");
+            //     }
+            // }
+
+
+
+            // Gui approach.
+
+            int playAgain = gui.askChoice("Play on? ", new String[] {"1. yes", "2. No"});
+
+
+            if (playAgain == 0)
+            {
+                continue;
             }
+            else
+            {
+                return;
+            }
+
+
         }
     }// Game()
 
@@ -240,7 +302,8 @@ public class GameFlow
         {
             player.getHand().clearHand();
             player.resetFoldStatus();
-            player.resetBetThisRound();   
+            player.resetBetThisRound();  
+            player.setLastAction(""); 
         }
         table.clearHand();
 
@@ -282,9 +345,13 @@ public class GameFlow
             for (int j = 0; j < players.size(); j++ )
             {
                 DealToPlayer(players.get(j).getHand(), 1);  // Deal 1 card each loop over each player
+                refreshScreen();
+                pause(500);
+                refreshScreen();
             }
         }
 
+        refreshScreen(); // update GUI showing new cards
 
 
 
@@ -297,8 +364,9 @@ public class GameFlow
 
 
 
-
+        refreshScreen();
         bettingRound();
+
 
         if (handIsOver())   // This functions checks to see if there is only 1 player left (if people have folded inside of the betting round)
         {
@@ -312,9 +380,10 @@ public class GameFlow
         // Table has been set up - table reveals 3 cards after players choose what they want to do
         System.out.println("Table: ");
         table.showHand();
+        refreshScreen();
 
 
-
+        refreshScreen();
         bettingRound(); // Enter the betting stage where player and bots can choose their actions
 
         if (handIsOver())
@@ -326,10 +395,11 @@ public class GameFlow
         DealToTable(1);     // Total on table now 4
         System.out.println("Table: ");
         table.showHand();
+        refreshScreen();
 
 
 
-
+        refreshScreen();
         bettingRound();
 
         if (handIsOver())
@@ -343,10 +413,12 @@ public class GameFlow
         DealToTable(1); // Total on table now 5
         System.out.println("Table: ");
         table.showHand();
+        refreshScreen();
 
 
 
         // Final decision round - table has 5 cards on it, and players that are still in and havent folded yet get to make one more decision.
+        refreshScreen();
         bettingRound();
 
 
@@ -361,6 +433,7 @@ public class GameFlow
 
 
         System.out.println("Tables final hand: ");  // Revealing the final hand of the table (TEST)
+        gui.log("Table fully revealed");
         table.showHand();
 
         System.out.println();
@@ -445,6 +518,7 @@ public class GameFlow
             {
                 player.addChips(splitPot);  
                 System.out.println(player.getName() + " With a hand of : " + bestResult.getHandRank());
+                gui.log(player.getName() + " With a hand of : " + bestResult.getHandRank());
                 System.out.println();    
             }
             // this is outside the loop as it only needs to happen once (for first person added to winners list)
@@ -456,11 +530,45 @@ public class GameFlow
             {
                 player.addChips(pot);
                 System.out.println(player.getName() + " Wins with a hand of : " + bestResult.getHandRank()); 
+                gui.log(player.getName() + " Wins with a hand of : " + bestResult.getHandRank());
                 System.out.println();  
             }
             System.out.println("------------");
         }
         pot = 0;    // Resetting the pot after the game
+
+
+        refreshScreen(); // to update chips of bots / player after winning and pot reset
+
+        // reveal all cards for players that havent folded
+
+        for (Player player : players)
+        {
+            if (player.getName() == "Player1User")
+            {
+                continue;
+            }
+
+            if (player.checkIfFolded() == false)
+            {
+                gui.setBotCards(player.getName(), player.getHand().getHand(), true);  
+
+            }
+        }
+
+
+
+        pause(1000);    // pause for 3 seconds after all cards and chips revealed.
+
+        // show each winner's full 7 cards (2 hole cards + 5 table cards) with their hand name
+        for (Player player : winners)
+        {
+            ArrayList<Card> allCards = new ArrayList<>(player.getHand().getHand());    // copy the winner's 2 cards
+            allCards.addAll(table.getHand());                                          // add the 5 table cards
+
+            gui.showWinner(player.getName() + " wins with a " + bestResult.getHandRank() + "!", allCards);
+        }
+
 
 
 
@@ -474,7 +582,8 @@ public class GameFlow
         System.out.println(chipTest);
 
         System.out.println("Users chips: " + player1User.getChips());
-
+        
+        gui.log("---------- New Hand ----------");
     }// playHand()
 
 
@@ -566,8 +675,10 @@ public class GameFlow
     // helper function for evaluate decision
     public void check(Player player)
     {
-        System.out.println(player.getName() + " checks");
+        System.out.println(player.getName() + " checks");   // to terminal
+        gui.log(player.getName() + " checks"); // to gui
         player.markActed(); // marks that the player has done something this round
+        player.setLastAction("Checks");
     }
 
 
@@ -576,10 +687,13 @@ public class GameFlow
     {
         if (player.putInChips(owed))    // if they have the available chips to match the bet
         {
-            System.out.println(player.getName() + " calls (" + owed + ")"); 
+            System.out.println(player.getName() + " calls (" + owed + ")");     // print to terminal
+            gui.log(player.getName() + " calls (" + owed + ")");    // print to gui
             player.markActed(); // marks that the player has done something this round
 
             pot += owed;
+
+            player.setLastAction("Calls");
         }
     }
 
@@ -593,6 +707,7 @@ public class GameFlow
             pot += chipsToAdd;
             currentBet += raiseAmount;
             player.markActed();
+            player.setLastAction("Raises");
             for (Player p : players)
             {
                 if (p.checkIfFolded())
@@ -608,9 +723,22 @@ public class GameFlow
                     p.resetHasActed();
                 }
             }
-            System.out.println(player.getName() + " raises by: " + raiseAmount);
+            System.out.println(player.getName() + " raises by: " + raiseAmount);    // print to terminal
+            gui.log(player.getName() + " raises by: " + raiseAmount);   // print to gui
         }
     }
+
+    // helper function for evaluate decision
+    public void fold(Player player)
+    {
+        System.out.println(player.getName() + " folds");    // print to terminal
+        gui.log(player.getName() + " folds");   // print to gui
+        player.playerFolded();  // marks that the player has done something this round 
+        player.setLastAction("Folds");
+    }  
+
+
+
 
     // method that asks the player how much they want to raise by, when they have chosen to raise
     public int askRaiseAmount(Player player, int owed)
@@ -654,12 +782,7 @@ public class GameFlow
     }
 
 
-    // helper function for evaluate decision
-    public void fold(Player player)
-    {
-        System.out.println(player.getName() + " folds");
-        player.playerFolded();  // marks that the player has done something this round 
-    }   
+     
 
 
 
@@ -745,10 +868,14 @@ public class GameFlow
                 {
                     BotDecision decision = botBrain.decide(player, owed, pot, table);
                     doBotDecision(player, owed, decision);
+                    refreshScreen();
+                    pause(1000); // pause for 1 second
                 }
                 else    // if not a bot (user) - ask them to make their own decisions
                 {   
-                    EvaluateDecision(DecisionTime(player, owed), player, owed);
+                    // EvaluateDecision(DecisionTime(player, owed), player, owed);  // this is the old code for when it ran in terminal
+                    doUserDecision(player, owed); // This is the new code as it now runs inside of window
+                    refreshScreen();
                 }
 
 
@@ -788,11 +915,12 @@ public class GameFlow
             Player winner = findWinningPlayer();
 
             System.out.println("Winner is: " + winner.getName() + "! Winning " + pot + "!");
+            gui.log("Winner is: " + winner.getName() + "! Winning " + pot + "!");
 
             winner.addChips(pot);
 
             pot = 0;
-
+            refreshScreen();
             return true;    // if 1 player is left, they get paid and this returns true. in the check in GameFlow if this returns true, the round is over
         }
         else
@@ -926,4 +1054,89 @@ public class GameFlow
 
 
 
+
+
+    // helper methods for GUi implementation
+
+
+    // This method replaced the old evaluateDecision(DecitionTime) from bettingRound
+    public void doUserDecision(Player player, int owed)
+    {
+        gui.enableActions(owed, player.getChips()); // this turns on the valid actions available inside of PokerGUI
+
+
+        String action = gui.waitForAction();
+
+        switch (action)
+        {
+            case "CHECK":
+                check(player);
+                break;
+            case "CALL":
+                call(player, owed);
+                break;
+            case "FOLD":
+                fold(player);
+                break;
+            default:
+                // anything that isn't CHECK/CALL/FOLD is a raise, e.g. "RAISE 30"
+                String[] parts = action.split(" ");          // "RAISE 30" → ["RAISE", "30"]
+                int raiseAmount = Integer.parseInt(parts[1]); // parts[1] is "30" → the int 30
+                raise(player, owed, raiseAmount);
+                break;
+        }
+    }
+
+
+    // method is for debugging / seeing whats happening in the window log in the GUI:
+    // Shows a message in the console AND the GUI's game log
+    public void say(String message)
+    {
+        System.out.println(message);
+        gui.log(message);
+    }
+
+    // small helper function incase pause doesnt work, so it doesnt break
+    // adds a small delay between bot decisions
+    public void pause(int milliseconds)
+    {
+        try
+        {
+            Thread.sleep(milliseconds);
+        }
+        catch (InterruptedException e)
+        {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    // updates the gui with what the player has done, and their cards, or if they have folded etc (bots actions update in GUI)
+    public void refreshScreen()
+    {
+        gui.updatePot(pot);
+        gui.updateCommunityCards(table.getHand());
+        gui.updateUser(player1Hand.getHand(), player1User.getChips());
+
+        for (Player player : players)
+        {
+            // Skipping the user, since their area was already updated above
+            if (player.getName().equals("Player1User"))  // if not a bot, continue onto next player
+            {
+                continue;    
+            }
+
+            // Update this bot's chips
+            gui.updateBot(player.getName(), player.getChips(), player.getLastAction());
+
+            // updates hte bots cards, if the bot folds, replace their cards with an empty list - hiding their cards
+            if (player.checkIfFolded() == true) 
+            {
+                gui.setBotCards(player.getName(), List.of(), false);    // List.of() gives an empty list, we need to do this because its set to take a list as param
+            }
+            else    // if the bot hasnt folded (start of new round, or their cards update (dealt 1 at a time))
+            {
+                gui.setBotCards(player.getName(), player.getHand().getHand(), false);
+            }
+        }
+    }
 }
