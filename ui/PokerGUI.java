@@ -125,7 +125,7 @@ public class PokerGUI
         logArea.setWrapStyleWord(true);
 
         logArea.setBackground(new Color(5, 50, 25));            // a darker green than the table
-        logArea.setForeground(Color.RED);                       // text colour
+        logArea.setForeground(Color.WHITE);                     // text colour
         logArea.setFont(logArea.getFont().deriveFont(18f));     // bigger text, the f is because deriveFont needs a float
         logArea.setMargin(new Insets(8, 8, 8, 8));              // little gap so the text isnt touching the edges
 

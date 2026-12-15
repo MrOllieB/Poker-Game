@@ -11,3 +11,5 @@ Medium bot can determine its own hand strength and work out a game plan and act 
 The game works on a loop, allowing users to play multiple rounds as long as they have enough chips.
 
 The decision making round (in between table being dealt cards) are also on a loop, making sure all players / bots have acted, and if someone has bet more, others need to respond before moving on.
+
+To run the game: java Poker.java

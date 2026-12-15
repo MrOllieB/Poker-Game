@@ -90,9 +90,16 @@ public class MediumBot implements BotStrategy
                     return new BotDecision(Action.CALL, owed);
                 }
             }
-            else
+            else    // weak hand - fold
             {
-                return new BotDecision(Action.FOLD, 0);
+                if (owed <= bot.getChips() / 10)
+                {
+                    return new BotDecision(Action.CALL, owed);  
+                }
+                else
+                {
+                    return new BotDecision(Action.FOLD, 0);
+                }
             }
         }
         else   // if owed > bot.getChips() (if bot cant afford to raise)

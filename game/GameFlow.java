@@ -216,6 +216,8 @@ public class GameFlow
                 else
                 {
                     System.out.println(player.getName() + " is out of the game, not enough chips to pay the ANTE"); // if not enough to pay the ANTE then they are not added to the keep list
+                    if (gui != null) gui.log(player.getName() + " is out of the game, they do not have enough chips to pay the ANTE");
+                    refreshScreen();
                 }
             }
             players = keep; // set players to be = to the new list of players that can continue playing on 
