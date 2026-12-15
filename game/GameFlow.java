@@ -438,7 +438,7 @@ public class GameFlow
 
 
         System.out.println("Tables final hand: ");  // Revealing the final hand of the table (TEST)
-        gui.log("Table fully revealed");
+        if (gui != null) gui.log("Table fully revealed");
         table.showHand();
 
         System.out.println();
@@ -523,7 +523,7 @@ public class GameFlow
             {
                 player.addChips(splitPot);  
                 System.out.println(player.getName() + " With a hand of : " + bestResult.getHandRank());
-                gui.log(player.getName() + " With a hand of : " + bestResult.getHandRank());
+                if (gui != null) gui.log(player.getName() + " With a hand of : " + bestResult.getHandRank());
                 System.out.println();    
             }
             // this is outside the loop as it only needs to happen once (for first person added to winners list)
@@ -535,7 +535,7 @@ public class GameFlow
             {
                 player.addChips(pot);
                 System.out.println(player.getName() + " Wins with a hand of : " + bestResult.getHandRank()); 
-                gui.log(player.getName() + " Wins with a hand of : " + bestResult.getHandRank());
+                if (gui != null) gui.log(player.getName() + " Wins with a hand of : " + bestResult.getHandRank());
                 System.out.println();  
             }
             System.out.println("------------");
@@ -549,7 +549,7 @@ public class GameFlow
 
         for (Player player : players)
         {
-            if (player.getName() == "Player1User")
+            if (player.getName().equals("Player1User"))
             {
                 continue;
             }
@@ -588,7 +588,7 @@ public class GameFlow
 
         System.out.println("Users chips: " + player1User.getChips());
         
-        gui.log("---------- New Hand ----------");
+        if (gui != null) gui.log("---------- New Hand ----------");
     }// playHand()
 
 
@@ -681,7 +681,7 @@ public class GameFlow
     public void check(Player player)
     {
         System.out.println(player.getName() + " checks");   // to terminal
-        gui.log(player.getName() + " checks"); // to gui
+        if (gui != null) gui.log(player.getName() + " checks"); // to gui
         player.markActed(); // marks that the player has done something this round
         player.setLastAction("Checks");
     }
@@ -693,7 +693,7 @@ public class GameFlow
         if (player.putInChips(owed))    // if they have the available chips to match the bet
         {
             System.out.println(player.getName() + " calls (" + owed + ")");     // print to terminal
-            gui.log(player.getName() + " calls (" + owed + ")");    // print to gui
+            if (gui != null) gui.log(player.getName() + " calls (" + owed + ")");    // print to gui
             player.markActed(); // marks that the player has done something this round
 
             pot += owed;
@@ -729,7 +729,7 @@ public class GameFlow
                 }
             }
             System.out.println(player.getName() + " raises by: " + raiseAmount);    // print to terminal
-            gui.log(player.getName() + " raises by: " + raiseAmount);   // print to gui
+            if (gui != null) gui.log(player.getName() + " raises by: " + raiseAmount);   // print to gui
         }
     }
 
@@ -737,7 +737,7 @@ public class GameFlow
     public void fold(Player player)
     {
         System.out.println(player.getName() + " folds");    // print to terminal
-        gui.log(player.getName() + " folds");   // print to gui
+        if (gui != null) gui.log(player.getName() + " folds");   // print to gui
         player.playerFolded();  // marks that the player has done something this round 
         player.setLastAction("Folds");
     }  
@@ -920,7 +920,7 @@ public class GameFlow
             Player winner = findWinningPlayer();
 
             System.out.println("Winner is: " + winner.getName() + "! Winning " + pot + "!");
-            gui.log("Winner is: " + winner.getName() + "! Winning " + pot + "!");
+            if (gui != null) gui.log("Winner is: " + winner.getName() + "! Winning " + pot + "!");
 
             winner.addChips(pot);
 
@@ -1098,7 +1098,7 @@ public class GameFlow
     public void say(String message)
     {
         System.out.println(message);
-        gui.log(message);
+        if (gui != null) gui.log(message);
     }
 
     // small helper function incase pause doesnt work, so it doesnt break
@@ -1118,6 +1118,11 @@ public class GameFlow
     // updates the gui with what the player has done, and their cards, or if they have folded etc (bots actions update in GUI)
     public void refreshScreen()
     {
+        if (gui == null)    // for testing, if the gui is not ran / opened, then return, as dont need to refresh the screen / gui
+        {
+            return;    
+        }
+
         gui.updatePot(pot);
         gui.updateCommunityCards(table.getHand());
         gui.updateUser(player1Hand.getHand(), player1User.getChips());
