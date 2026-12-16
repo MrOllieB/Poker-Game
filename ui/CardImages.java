@@ -10,8 +10,8 @@ import java.awt.*;
 public class CardImages
 {
     // how big every card gets drawn on screen (in pixels)
-    public static final int CARD_WIDTH = 100;
-    public static final int CARD_HEIGHT = 120;
+    public static final int CARD_WIDTH = 160;
+    public static final int CARD_HEIGHT = 180;
 
     // where all the card pngs are kept
     private static final String CARD_FOLDER = "CardArt/cards/";

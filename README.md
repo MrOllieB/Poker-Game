@@ -13,3 +13,5 @@ The game works on a loop, allowing users to play multiple rounds as long as they
 The decision making round (in between table being dealt cards) are also on a loop, making sure all players / bots have acted, and if someone has bet more, others need to respond before moving on.
 
 To run the game: java Poker.java
+
+The user is named "Player1User" and they have the first decision to kick off the round.
